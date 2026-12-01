@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redrock Bonspiel 2027</title>
+  <meta name="description" content="Team registration and live bracket for the Redrock Bonspiel, February 2027.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='42' rx='26' ry='14' fill='%23a33a22'/%3E%3Crect x='6' y='30' width='52' height='12' fill='%23a33a22'/%3E%3Cellipse cx='32' cy='30' rx='26' ry='14' fill='%23c9583a'/%3E%3Cpath d='M24 26 h16 a4 4 0 0 1 0 8 h-2' stroke='%23222' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="demo-banner" class="demo-banner" hidden>
+    Demo mode: sign-ups are saved only in this browser. Add your Google Sheet link in <code>config.js</code> to go live.
+  </div>
+
+  <header class="hero">
+    <svg class="hero-mesa" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 220 V150 L80 150 L110 95 L250 95 L285 140 L420 140 L455 60 L640 60 L690 130 L820 130 L850 100 L980 100 L1020 155 L1200 155 V220 Z" fill="currentColor"/>
+    </svg>
+    <nav class="nav">
+      <a href="#details">Details</a>
+      <a href="#register">Register</a>
+      <a href="#teams">Teams</a>
+      <a href="#bracket">Bracket</a>
+    </nav>
+    <div class="hero-inner">
+      <p class="eyebrow" id="hero-dates"></p>
+      <h1><span id="hero-name">Redrock Bonspiel</span> <span class="year" id="hero-year"></span></h1>
+      <p class="tagline" id="hero-tagline"></p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#register">Register a team</a>
+        <a class="btn btn-ghost" href="#bracket">View bracket</a>
+      </div>
+      <p class="spots" id="hero-spots"></p>
+    </div>
+  </header>
+
+  <main>
+    <section id="details" class="section">
+      <h2>Event details</h2>
+      <div class="detail-grid">
+        <div class="detail"><span class="detail-label">When</span><span id="d-dates"></span></div>
+        <div class="detail"><span class="detail-label">Where</span><span id="d-venue"></span></div>
+        <div class="detail"><span class="detail-label">Entry</span><span id="d-fee"></span></div>
+        <div class="detail"><span class="detail-label">Format</span><span>Double knockout · <span id="d-max"></span> teams</span></div>
+      </div>
+      <p class="about" id="d-about"></p>
+      <p class="contact" id="d-contact" hidden></p>
+    </section>
+
+    <section id="register" class="section">
+      <h2>Register your team</h2>
+      <div id="reg-status" class="notice" hidden></div>
+      <form id="reg-form" class="reg-form" autocomplete="on" novalidate>
+        <label class="field field-wide">
+          <span>Team name</span>
+          <input name="team" maxlength="40" required placeholder="e.g. Hog Line Heroes">
+        </label>
+        <label class="field">
+          <span>Skip</span>
+          <input name="skip" maxlength="40" required autocomplete="name">
+        </label>
+        <label class="field">
+          <span>Third (vice)</span>
+          <input name="third" maxlength="40" required>
+        </label>
+        <label class="field">
+          <span>Second</span>
+          <input name="second" maxlength="40" required>
+        </label>
+        <label class="field">
+          <span>Lead</span>
+          <input name="lead" maxlength="40" required>
+        </label>
+        <!-- spam trap: real people never see or fill this -->
+        <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+        <div class="form-actions field-wide">
+          <button class="btn btn-primary" type="submit" id="reg-submit">Register team</button>
+          <span class="form-msg" id="reg-msg" role="status"></span>
+        </div>
+      </form>
+    </section>
+
+    <section id="teams" class="section">
+      <div class="section-head">
+        <h2>Registered teams</h2>
+        <span class="pill" id="team-count"></span>
+      </div>
+      <div id="team-list" class="team-list"></div>
+    </section>
+
+    <section id="bracket" class="section section-bracket">
+      <div class="section-head">
+        <h2>Bracket</h2>
+        <button class="btn btn-small btn-ghost-dark" id="refresh-btn" type="button">Refresh</button>
+      </div>
+      <div id="champion" class="champion" hidden></div>
+      <p class="bracket-note" id="bracket-note"></p>
+      <div id="bracket-root"></div>
+    </section>
+
+    <section id="admin" class="section admin" hidden>
+      <div class="section-head">
+        <h2>Organizer tools</h2>
+        <button class="btn btn-small btn-ghost-dark" id="admin-logout" type="button">Sign out</button>
+      </div>
+      <p class="admin-help">Tap a team in any bracket game to record the winner. Tap a decided game again to change or clear it.</p>
+      <div class="admin-actions">
+        <button class="btn btn-ghost-dark" id="admin-toggle-reg" type="button"></button>
+        <button class="btn btn-primary" id="admin-draw" type="button">Make the draw</button>
+        <button class="btn btn-ghost-dark" id="admin-demo-fill" type="button" hidden>Add sample teams (demo)</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="footer-name">Redrock Bonspiel</span>
+    <button type="button" class="link-btn" id="admin-open">Organizer sign-in</button>
+  </footer>
+
+  <!-- Modal used for PIN entry, confirmations, and recording results -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title"></h3>
+      <div id="modal-body"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="bracket.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
