@@ -7,7 +7,7 @@ Team registration and a live double-knockout bracket. It runs as a static site o
 | File | What it does |
 |---|---|
 | `index.html`, `styles.css` | The page |
-| `config.js` | **Edit this.** Event dates, venue, fee, contact, and the Google Sheet link |
+| `config.js` | **Edit this.** Event dates, venue, sign-up deadline, contact, and the Google Sheet link |
 | `app.js` | Registration, team list, organizer tools |
 | `bracket.js` | Double-knockout logic (A side, B side, final with optional "if needed" game) |
 | `google-apps-script/Code.gs` | Backend code you paste into the Google Sheet |
@@ -29,7 +29,7 @@ When `apiUrl` in `config.js` is empty, the site runs in **demo mode**. Data is k
    - Copy the Web app URL (it ends in `/exec`).
 
 ### 2. Website
-1. Paste that URL into `apiUrl` in `config.js`, and fill in the dates, venue, and fee.
+1. Paste that URL into `apiUrl` in `config.js`, and fill in the dates, venue, and sign-up deadline (`signupBy`, for example `"2027-01-31"`). Registration closes automatically after that day.
 2. Push these files to a GitHub repo (for example `TomCrunch/Redrock-Bonspiel`).
 3. **Settings → Pages → Deploy from branch → main / root**. The site will be at `https://tomcrunch.github.io/Redrock-Bonspiel/`.
 
