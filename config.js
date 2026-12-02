@@ -5,16 +5,15 @@
 window.BONSPIEL_CONFIG = {
   // Paste your Google Apps Script "Web app" URL here (see README.md).
   // Leave it empty to run the site in DEMO mode (data stays in your browser only).
-  apiUrl: "",
+  apiUrl: "script.google.com/macros/s/AKfycbzRmmbVlJTRzjK7kv6UJhLBNdyDTQxuKUCrECAs0Lne3IHGINyvfgx3cDl5Q7YNJRXy/exec",
 
   eventName: "Redrock Bonspiel",
   year: "2027",
-  dates: "February 2027 — exact dates TBA",
-  venue: "Venue TBA",
-  entryFee: "Entry fee TBA",
-  contact: "", // e.g. "tom@example.com" — shown on the page if filled in
+  dates: "January 2027 — exact dates TBA",
+  venue: "8711 Summit Ave - Out Back on The Lake",
+  contact: "Rachel & Anthony Cecko or Tommy Curry", // e.g. "tom@example.com" — shown on the page if filled in
 
-  tagline: "Rocks, red ends, and good times on the ice.",
+  tagline: " Hot Rocks, cold beer, and good times on the ice.",
   about:
     "A double-knockout bonspiel for 16 teams. Every team is guaranteed at least two games — " +
     "lose once and you drop to the B side, lose twice and you're out. " +
