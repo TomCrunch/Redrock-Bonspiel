@@ -11,8 +11,8 @@ window.BONSPIEL_CONFIG = {
   year: "2027",
   dates: "Saturday, January 16, 2027",
   venue: "Venue TBA",
-  // Last day to sign up, as YEAR-MONTH-DAY (e.g. "2027-01-31"). Leave empty for "TBA".
-  // Registration closes automatically after this day ends.
+  // Sign-up deadline shown on the page, as YEAR-MONTH-DAY (e.g. "2027-01-31"). Leave empty for "TBA".
+  // This is display only: registration stays open until you close it in Organizer tools.
   signupBy: "2027-01-09",
   contact: "", // e.g. "tom@example.com" — shown on the page if filled in
 

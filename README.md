@@ -29,7 +29,7 @@ When `apiUrl` in `config.js` is empty, the site runs in **demo mode**. Data is k
    - Copy the Web app URL (it ends in `/exec`).
 
 ### 2. Website
-1. Paste that URL into `apiUrl` in `config.js`, and fill in the dates, venue, and sign-up deadline (`signupBy`, for example `"2027-01-31"`). Registration closes automatically after that day.
+1. Paste that URL into `apiUrl` in `config.js`, and fill in the dates, venue, and sign-up deadline (`signupBy`, for example `"2027-01-31"`). The deadline is only shown on the page. Registration stays open until you close it in Organizer tools.
 2. Push these files to a GitHub repo (for example `TomCrunch/Redrock-Bonspiel`).
 3. **Settings → Pages → Deploy from branch → main / root**. The site will be at `https://tomcrunch.github.io/Redrock-Bonspiel/`.
 

@@ -162,19 +162,17 @@
     const d = deadline();
     return d ? d.toLocaleDateString("en-US", { weekday: "short", month: "long", day: "numeric", year: "numeric" }) : "TBA";
   }
-  function deadlinePassed() { const d = deadline(); return !!d && Date.now() > d.getTime(); }
 
   // ---------------------------------------------------------------- Render
   function render() {
     const { teams, settings } = state;
     const max = settings.maxTeams || C.maxTeams;
     const left = Math.max(0, max - teams.length);
-    const late = deadlinePassed();
-    const open = settings.registrationOpen && !settings.drawMade && left > 0 && !late;
+    const open = settings.registrationOpen && !settings.drawMade && left > 0;
 
     $("#hero-spots").textContent = settings.drawMade ? "The draw is set — follow along in the bracket."
       : open ? `${left} of ${max} spots left` + (deadline() ? ` · sign up by ${deadlineText()}` : "")
-      : late ? `Sign-ups closed ${deadlineText()}` : left === 0 ? "The bonspiel is full" : "Registration is closed";
+      : left === 0 ? "The bonspiel is full" : "Registration is closed";
     $("#team-count").textContent = `${teams.length} / ${max}`;
 
     // registration form
@@ -182,7 +180,6 @@
     form.hidden = !open;
     status.hidden = open;
     if (!open) status.textContent = settings.drawMade ? "Registration is closed — the draw has been made." :
-      late ? `Sign-ups closed on ${deadlineText()}. Contact the organizer if you still need to get in.` :
       left === 0 ? "All spots are taken. Contact the organizer to get on the waitlist." : "Registration is currently closed.";
 
     renderTeams();
