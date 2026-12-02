@@ -9,11 +9,11 @@ window.BONSPIEL_CONFIG = {
 
   eventName: "Redrock Bonspiel",
   year: "2027",
-  dates: "February 2027 — exact dates TBA",
+  dates: "Saturday, January 16, 2027",
   venue: "Venue TBA",
   // Last day to sign up, as YEAR-MONTH-DAY (e.g. "2027-01-31"). Leave empty for "TBA".
   // Registration closes automatically after this day ends.
-  signupBy: "",
+  signupBy: "2027-01-09",
   contact: "", // e.g. "tom@example.com" — shown on the page if filled in
 
   tagline: "Rocks, red ends, and good times on the ice.",
