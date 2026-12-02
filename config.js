@@ -5,7 +5,7 @@
 window.BONSPIEL_CONFIG = {
   // Paste your Google Apps Script "Web app" URL here (see README.md).
   // Leave it empty to run the site in DEMO mode (data stays in your browser only).
-  apiUrl: "",
+  apiUrl: "https://script.google.com/macros/s/AKfycbzRmmbVlJTRzjK7kv6UJhLBNdyDTQxuKUCrECAs0Lne3IHGINyvfgx3cDl5Q7YNJRXy/exec",
 
   eventName: "Redrock Bonspiel",
   year: "2027",
