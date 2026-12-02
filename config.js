@@ -10,13 +10,13 @@ window.BONSPIEL_CONFIG = {
   eventName: "Redrock Bonspiel",
   year: "2027",
   dates: "Saturday, January 16, 2027",
-  venue: "Venue TBA",
+  venue: "8711 Summit Ave, Eden Prairie, MN - Out Back on the Lake",
   // Sign-up deadline shown on the page, as YEAR-MONTH-DAY (e.g. "2027-01-31"). Leave empty for "TBA".
   // This is display only: registration stays open until you close it in Organizer tools.
   signupBy: "2027-01-09",
-  contact: "", // e.g. "tom@example.com" — shown on the page if filled in
+  contact: "Rachel & Anthony Cecko or Tommy Curry", // shown on the page if filled in
 
-  tagline: "Rocks, red ends, and good times on the ice.",
+  tagline: "Hot Rocks, cold beer, and good times on the ice.",
   about:
     "A double-knockout bonspiel for 16 teams. Every team is guaranteed at least two games — " +
     "lose once and you drop to the B side, lose twice and you're out. " +
