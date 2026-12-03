@@ -145,7 +145,33 @@
     return { games: memo, champion };
   }
 
-  const api = { BYE, bracketSize, seedOrder, build, resolve };
+  // After the draw, work out which games are just byes (known as soon as we know the team count),
+  // so they can be hidden and the real games renumbered 1, 2, 3...
+  function prune(structure, teamCount) {
+    const NONE = { bye: true };
+    const memo = {};
+    function eff(src) {
+      if (src.seed) return src.seed > teamCount ? NONE : src;
+      const id = src.winner || src.loser;
+      const g = info(id);
+      if (!g.skip) return src;
+      return src.loser ? NONE : g.through;
+    }
+    function info(id) {
+      if (memo[id]) return memo[id];
+      if (id === "GF2") return (memo[id] = { skip: false });
+      const g = structure.byId[id];
+      const a = eff(g.a), b = eff(g.b);
+      memo[id] = a === NONE || b === NONE ? { skip: true, through: a === NONE ? b : a } : { skip: false };
+      return memo[id];
+    }
+    const num = {};
+    let n = 1;
+    Object.values(structure.byId).sort((x, y) => x.num - y.num).forEach((g) => { if (!info(g.id).skip) num[g.id] = n++; });
+    return { skip: (id) => info(id).skip, eff, num, total: n - 1 };
+  }
+
+  const api = { BYE, bracketSize, seedOrder, build, resolve, prune };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Bracket = api;
 })(typeof window !== "undefined" ? window : globalThis);

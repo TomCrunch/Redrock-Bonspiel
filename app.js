@@ -220,6 +220,10 @@
     const size = Bracket.bracketSize(Math.max(settings.drawMade ? teams.length : (settings.maxTeams || C.maxTeams), 2));
     const s = Bracket.build(size, C.finalResetGame);
     const res = Bracket.resolve(s, teams, results, settings.drawMade);
+    // After the draw, hide bye games so a smaller field gets a smaller bracket
+    const pr = settings.drawMade ? Bracket.prune(s, teams.length) : null;
+    const show = (g) => !pr || !pr.skip(g.id);
+    const numOf = (id) => (pr ? pr.num[id] : s.byId[id].num);
 
     $("#bracket-note").textContent = settings.drawMade
       ? "A loss drops a team to the B side. A second loss and they're out."
@@ -232,24 +236,24 @@
     } else ch.hidden = true;
 
     const label = (src) => {
+      if (pr) src = pr.eff(src);
       if (src.seed) return `Seed ${src.seed}`;
-      const g = s.byId[src.winner || src.loser];
-      return `${src.winner ? "Winner" : "Loser"} of Game ${g.num}`;
+      return `${src.winner ? "Winner" : "Loser"} of Game ${numOf(src.winner || src.loser)}`;
     };
 
     const gameHtml = (g) => {
       const r = res.games[g.id];
-      if (r.state === "notneeded") return `<div class="game game-off"><div class="game-head">Game ${g.num} · if needed</div><div class="game-skip">Not needed</div></div>`;
+      if (r.state === "notneeded") return `<div class="game game-off"><div class="game-head">Game ${numOf(g.id)} · if needed</div><div class="game-skip">Not needed</div></div>`;
       const sideHtml = (team, src) => {
         if (!team) return `<div class="slot slot-tbd">${esc(g.id === "GF2" ? "TBD" : label(src))}</div>`;
         if (team.bye) return `<div class="slot slot-bye">Bye</div>`;
         const won = r.winner && r.winner === team, lost = r.state === "done" && r.loser === team;
         const clickable = adminPin && (r.state === "ready" || r.state === "done");
         return `<${clickable ? "button type=\"button\"" : "div"} class="slot${won ? " slot-win" : ""}${lost ? " slot-lose" : ""}${clickable ? " slot-click" : ""}" data-game="${g.id}" data-team="${esc(team.id)}">
-          ${team.seed && g.id.startsWith("W1") ? `<span class="slot-seed">${team.seed}</span>` : ""}<span class="slot-name">${esc(team.team)}</span>${won ? `<span class="slot-check" aria-label="winner">✓</span>` : ""}
+          ${team.seed && g.id.startsWith("W") && (g.id.startsWith("W1") || (pr && [g.a, g.b].some((x) => pr.eff(x).seed === team.seed))) ? `<span class="slot-seed">${team.seed}</span>` : ""}<span class="slot-name">${esc(team.team)}</span>${won ? `<span class="slot-check" aria-label="winner">✓</span>` : ""}
         </${clickable ? "button" : "div"}>`;
       };
-      const head = `Game ${g.num}${g.ifNecessary ? " · if needed" : ""}${r.score ? ` · <span class="score">${esc(r.score)}</span>` : ""}`;
+      const head = `Game ${numOf(g.id)}${g.ifNecessary ? " · if needed" : ""}${r.score ? ` · <span class="score">${esc(r.score)}</span>` : ""}`;
       return `<div class="game game-${r.state}"><div class="game-head">${head}</div>${sideHtml(r.a, g.a)}${sideHtml(r.b, g.b)}</div>`;
     };
 
@@ -258,15 +262,17 @@
       return i === total - 1 ? "B final" : `B round ${i + 1}`;
     };
     const col = (games, name) => `<div class="round"><div class="round-name">${name}</div><div class="round-games">${games.map(gameHtml).join("")}</div></div>`;
+    const W = s.W.map((r) => r.filter(show)).filter((r) => r.length);
+    const L = s.L.map((r) => r.filter(show)).filter((r) => r.length);
 
     root.innerHTML = `
       <div class="bracket-block">
         <h3 class="bracket-title">A side <span>— undefeated</span></h3>
-        <div class="bracket-scroll"><div class="rounds">${s.W.map((r, i) => col(r, roundName("A", i, s.W.length))).join("")}</div></div>
+        <div class="bracket-scroll"><div class="rounds">${W.map((r, i) => col(r, roundName("A", i, W.length))).join("")}</div></div>
       </div>
       <div class="bracket-block">
         <h3 class="bracket-title">B side <span>— one loss</span></h3>
-        <div class="bracket-scroll"><div class="rounds rounds-b">${s.L.map((r, i) => col(r, roundName("B", i, s.L.length))).join("")}</div></div>
+        <div class="bracket-scroll"><div class="rounds rounds-b">${L.map((r, i) => col(r, roundName("B", i, L.length))).join("")}</div></div>
       </div>
       <div class="bracket-block">
         <h3 class="bracket-title">Championship</h3>
@@ -287,7 +293,8 @@
     const actions = [{ label: "Cancel" }];
     if (r.state === "done") actions.push({ label: "Clear result", cls: "btn-danger", onClick: () => adminCall({ action: "clearResult", matchId: gameId }, "Result cleared") });
     actions.push({ label: "Save winner", cls: "btn-primary", onClick: () => adminCall({ action: "result", matchId: gameId, winner: teamId, score: $("#score-in").value.trim() }, "Result saved") });
-    modal({ title: `Game ${s.byId[gameId].num}`, body: wrap, actions });
+    const pr = state.settings.drawMade ? Bracket.prune(s, state.teams.length) : null;
+    modal({ title: `Game ${pr ? pr.num[gameId] : s.byId[gameId].num}`, body: wrap, actions });
   }
 
   function renderAdmin() {
